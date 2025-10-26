@@ -12,6 +12,9 @@ float errorPenalty = 1.0f; //for every error, add this value to mean time
 int startTime = 0; // time starts when the first click is captured
 int finishTime = 0; //records the time of the final click
 boolean userDone = false; //is the user done
+boolean dragging = false;
+float dragOffsetX = 0;
+float dragOffsetY = 0;
 
 final int screenPPI = 72; //what is the DPI of the screen you are using
 //you can test this by drawing a 72x72 pixel rectangle in code, and then confirming with a ruler it is 1x1 inch. 
@@ -106,6 +109,12 @@ void draw() {
   rect(0, 0, logoZ, logoZ);
   popMatrix();
 
+  if (dragging)
+  {
+    logoX = mouseX + dragOffsetX;
+    logoY = mouseY + dragOffsetY;
+  }
+
   //===========DRAW EXAMPLE CONTROLS=================
   fill(255);
   scaffoldControlLogic(); //you are going to want to replace this!
@@ -160,12 +169,37 @@ void mousePressed()
     startTime = millis();
     println("time started!");
   }
+  
+  // Check if mouse is over the logo square
+  if (dist(logoX, logoY, mouseX, mouseY) < logoZ/2)
+  {
+    dragging = true;
+    dragOffsetX = logoX - mouseX;
+    dragOffsetY = logoY - mouseY;
+  }
+}
+
+void handleSubmit() {
+   if (userDone==false && !checkForSuccess())
+      errorCount++;
+
+    trialIndex++; //and move on to next trial
+
+    if (trialIndex==trialCount && userDone==false)
+    {
+      userDone = true;
+      finishTime = millis();
+    }
 }
 
 void mouseReleased()
 {
+  dragging = false;
+  
   //check to see if user clicked middle of screen within 3 inches, which this code uses as a submit button
-  if (dist(width/2, height/2, mouseX, mouseY)<inchToPix(3f))
+  //if (dist(width/2, height/2, mouseX, mouseY)<inchToPix(3f))
+  // check instead you click in bottom right corner
+  if (dist(width, height, mouseX, mouseY) < inchToPix(3f))
   {
     if (userDone==false && !checkForSuccess())
       errorCount++;
@@ -179,6 +213,7 @@ void mouseReleased()
     }
   }
 }
+
 
 //probably shouldn't modify this, but email me if you want to for some good reason.
 public boolean checkForSuccess()
